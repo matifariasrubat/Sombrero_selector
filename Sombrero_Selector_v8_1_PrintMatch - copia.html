@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sombrero Selector — Duoc UC (v10)</title>
+<style>
+  :root{
+    --gry:#b31c1c; --sly:#1a7f3b; --rav:#154c79; --huf:#caa300;
+    --gry-d:#5c0f0f; --sly-d:#0e4b2b; --rav-d:#0b2a45; --huf-d:#7a6400;
+    --card:#1c2030; --ink:#eef0f6; --muted:#aeb2c0; --b:#2a2e42;
+    --bg: #101117; --accent:#6a5df2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; transition:background 220ms ease, color 220ms ease}
+  header{padding:14px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(20px,3.3vw,28px)}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{background:linear-gradient(180deg,var(--accent),#5b4be8);color:#fff;border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(126,91,239,.35)}
+  .btn.ghost{background:#23263a;color:#e8e9f1;border:1px solid var(--b);box-shadow:none}
+  .btn.warn{background:#b31c1c}
+  .pill{display:inline-block;background:#23263a;color:#d0d2db;border:1px solid var(--b);padding:6px 10px;border-radius:999px;font-size:12px;margin-right:6px}
+  main{padding:18px;max-width:1200px;margin:0 auto 32px}
+  .card{background:#1c2030;border:1px solid var(--b);border-radius:14px;padding:14px}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:900px){ .grid.duo{grid-template-columns:1.2fr .8fr} }
+  .houses{display:grid;gap:14px;margin-top:14px;grid-template-columns:1fr}
+  @media(min-width:750px){ .houses{grid-template-columns:repeat(2,1fr)} }
+  .house{background:#151a28;border:1px solid var(--b);border-radius:14px;overflow:hidden}
+  .house header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--b)}
+  .title{display:flex;align-items:center;gap:10px}
+  .crest{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:16px;font-weight:900;color:#fff}
+  .gry .crest{background:var(--gry)} .sly .crest{background:var(--sly)} .rav .crest{background:var(--rav)} .huf .crest{background:var(--huf)}
+  .list{padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#0f1117;border:1px solid var(--b);border-radius:999px;padding:6px 9px;font-size:13px;color:#e8e9f1}
+  .kpi{background:#0f1117;border:1px solid var(--b);border-radius:10px;padding:10px;text-align:center}
+  .kpi b{display:block;font-size:20px}
+  .hide{display:none !important}
+  input, textarea, select{background:#0f1117;color:#e8e9f1;border:1px solid var(--b);border-radius:8px;padding:8px 10px}
+  textarea{width:100%;min-height:120px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row.right{justify-content:flex-end}
+  .muted{color:var(--muted);font-size:12px}
+  .rank{display:flex;gap:8px;flex-wrap:wrap}
+  .rank .pill{border:1px dashed #3a3e55}
+  .danger{color:#ff9b9b}
+  .ok{color:#7bebb4}
+
+  /* Student profile layout */
+  .s-card{background:#0f1117;border:1px solid var(--b);border-radius:12px;padding:12px}
+  .welcome{display:flex;align-items:center;gap:14px}
+  .crestBig svg{width:56px;height:56px}
+  .kpiGrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+  @media(min-width:700px){ .kpiGrid{grid-template-columns:repeat(3,1fr)} }
+  .badgeSlots{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:10px}
+  @media(min-width:820px){ .badgeSlots{grid-template-columns:repeat(8,1fr)} }
+  .slot{width:78px;height:78px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:#000;border:1px solid #333;position:relative}
+  .slot.filled{background:#1b1f2b;border-color:#4b5563}
+  .slotEmoji{font-size:32px;line-height:1}
+  .slotLabel{position:relative;display:block;text-align:center;margin-top:6px;font-size:11px;color:#aeb2c0}
+
+  .topLists{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+  .ul{list-style:disc;margin:8px 0 0 22px;padding:0}
+  .ul li small{color:#9aa0ae}
+
+  /* Tabla de historial */
+  .tbl{width:100%;border-collapse:collapse;margin-top:8px}
+  .tbl th,.tbl td{border:1px solid #2f344a;padding:8px;text-align:left}
+  .tbl th{background:#1a1f2f}
+  .deltaPos{color:#7bebb4;font-weight:700}
+  .deltaNeg{color:#ff9b9b;font-weight:700}
+
+  /* Temas por casa */
+  body.theme-G{ --bg:#7F0909; --accent: var(--gry); color:#ffecec }
+  body.theme-S{ --bg:#1A472A; --accent: var(--sly); }
+  body.theme-R{ --bg:#0E1A40; --accent: var(--rav); }
+  body.theme-H{ --bg:#FFDB00; --accent: var(--huf); color:#ffffff }
+  .theme-G #viewStudent .s-card, .theme-G #viewStudent .kpi{ border-color: var(--gry-d); }
+  .theme-S #viewStudent .s-card, .theme-S #viewStudent .kpi{ border-color: var(--sly-d); }
+  .theme-R #viewStudent .s-card, .theme-R #viewStudent .kpi{ border-color: var(--rav-d); }
+  .theme-H #viewStudent .s-card, .theme-H #viewStudent .kpi{ border-color: var(--huf-d); }
+
+  /* Print */
+  @media print{
+    body:not(.teacher-print) #viewStudent { display:none !important; }
+    header, nav { display:none !important; }
+    main{ max-width:900px; }
+    body{ background:#fff; color:#111; }
+    .card{ border:0; }
+  }
+
+  /* Botón eliminar en listas */
+  .btn-mini{font-size:12px;padding:4px 8px;border-radius:8px}
+  .row-slim{display:flex;gap:8px;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sombrero Selector — Duoc UC (v10)</h1>
+  <nav>
+    <button class="btn" id="tabHome">🏠 Principal</button>
+    <button class="btn ghost" id="tabStudent">👤 Estudiante</button>
+    <button class="btn ghost" id="tabTeacher">🧑‍🏫 Docente</button>
+  </nav>
+</header>
+
+<main id="appMain">
+  <!-- PRINCIPAL -->
+  <section id="viewHome" class="card">
+    <div class="grid duo">
+      <div>
+        <h2>Casas y estudiantes</h2>
+        <div class="houses">
+          <div class="house gry"><header><div class="title"><div class="crest">🦁</div><b>Gryffindor</b></div><div class="pill" id="cntG">0</div></header><div class="list" id="lG"></div></div>
+          <div class="house sly"><header><div class="title"><div class="crest">🐍</div><b>Slytherin</b></div><div class="pill" id="cntS">0</div></header><div class="list" id="lS"></div></div>
+          <div class="house rav"><header><div class="title"><div class="crest">🦅</div><b>Ravenclaw</b></div><div class="pill" id="cntR">0</div></header><div class="list" id="lR"></div></div>
+          <div class="house huf"><header><div class="title"><div class="crest">🦡</div><b>Hufflepuff</b></div><div class="pill" id="cntH">0</div></header><div class="list" id="lH"></div></div>
+        </div>
+      </div>
+      <div>
+        <h2>Ranking de casas</h2>
+        <div class="rank" id="rankHouses"></div>
+        <div class="grid" style="margin-top:10px;grid-template-columns:repeat(4,1fr)">
+          <div class="kpi"><div>Gryffindor</div><b id="kG">0</b></div>
+          <div class="kpi"><div>Slytherin</div><b id="kS">0</b></div>
+          <div class="kpi"><div>Ravenclaw</div><b id="kR">0</b></div>
+          <div class="kpi"><div>Hufflepuff</div><b id="kH">0</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTUDIANTE -->
+  <section id="viewStudent" class="card hide">
+    <h2>Consulta de estudiante</h2>
+    <div class="row">
+      <input id="rutQuery" placeholder="Ingresa tu RUT (ej.: 12.345.678-9)">
+      <button class="btn" id="btnQuery">🔎 Consultar</button>
+    </div>
+    <div id="studentBox" style="margin-top:12px"></div>
+  </section>
+
+  <!-- DOCENTE -->
+  <section id="viewTeacher" class="card hide">
+    <h2>Panel Docente</h2>
+    <div id="teacherGate" class="row">
+      <input id="pinInput" placeholder="PIN docente">
+      <button class="btn" id="btnPin">Acceder</button>
+    </div>
+
+    <div id="teacherPanel" class="hide">
+      <div class="row right" style="margin-bottom:10px">
+        <button class="btn ghost" id="btnLogout">🚪 Cerrar sesión</button>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <h3>Registrar puntos (+/-)</h3>
+        <div class="row">
+          <select id="selEventStudent"></select>
+          <input id="rutEvt" placeholder="RUT (opcional)" style="width:160px">
+          <input id="ptsEvt" type="number" placeholder="Puntos (ej.: 5 o -3)" style="width:150px">
+          <input id="motivoEvt" placeholder="Motivo (obligatorio)">
+          <button class="btn" id="btnAddEvt">➕ Registrar</button>
+        </div>
+        <div class="muted">Si seleccionas un estudiante, no es necesario escribir su RUT. Los puntos se asignan por RUT.</div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <h3>Editar miembros de casas</h3>
+        <div class="row">
+          <select id="selStudent"></select>
+          <select id="selHouse">
+            <option value="G">Gryffindor</option><option value="S">Slytherin</option>
+            <option value="R">Ravenclaw</option><option value="H">Hufflepuff</option>
+          </select>
+          <button class="btn" id="btnMove">↔️ Mover de casa</button>
+          <button class="btn warn" id="btnRemove">🗑️ Eliminar</button>
+        </div>
+        <h4 style="margin-top:10px">Añadir estudiante manualmente</h4>
+        <div class="row">
+          <input id="addRut" placeholder="RUT">
+          <input id="addName" placeholder="Nombre Apellido">
+          <select id="addHouse">
+            <option value="G">Gryffindor</option><option value="S">Slytherin</option>
+            <option value="R">Ravenclaw</option><option value="H">Hufflepuff</option>
+          </select>
+          <button class="btn" id="btnAddStudent">➕ Añadir a casa</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <h3>Insignias (solo docente)</h3>
+        <div class="row">
+          <select id="selBadgeStudent"></select>
+          <select id="selBadgeType">
+            <option value="wand">VARITA</option>
+            <option value="cauldron">caldero</option>
+            <option value="potion">Posion</option>
+            <option value="patronus">Patronus</option>
+            <option value="attendance">Asistencia</option>
+            <option value="service_bronze">S1</option>
+            <option value="service_silver">S2</option>
+            <option value="service_gold">S3</option>
+          </select>
+          <button class="btn" id="btnGiveBadge">🏅 Otorgar</button>
+          <button class="btn ghost" id="btnPrintProfile">🖨️ Imprimir perfil</button>
+        </div>
+        <div id="badgeListBox" style="margin-top:10px"></div>
+      </div>
+
+      <!-- NUEVO: Gestión de eventos (Eliminar) -->
+      <div class="card" style="margin-bottom:12px">
+        <h3>Gestionar eventos de puntos (eliminar)</h3>
+        <div class="row">
+          <select id="selManageStudent"></select>
+          <button class="btn ghost" id="btnRefreshEvents">🔄 Refrescar</button>
+        </div>
+        <div id="eventManageList" style="margin-top:10px"></div>
+        <div class="muted">Tip: elimina solo si fue un registro por error.</div>
+      </div>
+
+      <div class="card">
+        <h3>Gestión masiva</h3>
+        <textarea id="taStudents" placeholder="11.111.111-1;Nombre Apellido"></textarea>
+        <div class="row">
+          <button class="btn ghost" id="btnImportList">📥 Guardar lista</button>
+          <button class="btn" id="btnSort">🎲 Sortear casas</button>
+          <button class="btn ghost" id="btnExport">💾 Exportar JSON</button>
+          <button class="btn ghost warn" id="btnReset">🗑️ Reiniciar todo</button>
+          <button class="btn ghost" id="btnSettings">⚙️ Cambiar PIN</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const state = JSON.parse(localStorage.getItem('hogwarts_v3')||'{}');
+  if(!state.students) state.students=[];
+  if(!state.events) state.events=[];
+  if(!state.badges) state.badges=[];
+  if(!state.pin) state.pin='duoc2025';
+
+  // Asegurar IDs únicos en eventos existentes (para poder eliminarlos)
+  let changedIds = false;
+  state.events.forEach(e=>{
+    if(!e.id){
+      e.id = genId();
+      changedIds = true;
+    }
+  });
+  if(changedIds) persist();
+
+  const HN = {G:'Gryffindor', S:'Slytherin', R:'Ravenclaw', H:'Hufflepuff'};
+  const BADGE_TYPES = ['wand','cauldron','potion','patronus','attendance','service_bronze','service_silver','service_gold'];
+  const BADGE_DISPLAY = {wand:'VARITA', cauldron:'caldero', potion:'Posion', patronus:'Patronus', attendance:'Asistencia', service_bronze:'S1', service_silver:'S2', service_gold:'S3'};
+
+  // Emojis
+  const EMOJI = {
+    wand: '🪄',
+    cauldron: '⚗️',
+    potion: '🧪',
+    attendance: '⌛',
+    service_bronze: '🥉',
+    service_silver: '🥈',
+    service_gold: '🥇'
+  };
+  function randomPatronusEmoji(){
+    const animals = ['🐱','🐶','🐴','🦉','🐀','🐸','🦊','🦇','🦄'];
+    return animals[Math.floor(Math.random()*animals.length)];
+  }
+  function genId(){ return 'e_' + (Date.now().toString(36)+Math.random().toString(36).slice(2,8)); }
+
+  const views={home:byId('viewHome'),student:byId('viewStudent'),teacher:byId('viewTeacher')};
+  byId('tabHome').onclick=()=>{setTheme(null);show('home');};
+  byId('tabStudent').onclick=()=>{show('student');};
+  byId('tabTeacher').onclick=()=>{setTheme(null);show('teacher');};
+
+  const lists={G:byId('lG'),S:byId('lS'),R:byId('lR'),H:byId('lH')};
+  const counts={G:byId('cntG'),S:byId('cntS'),R:byId('cntR'),H:byId('cntH')};
+  const kpis={G:byId('kG'),S:byId('kS'),R:byId('kR'),H:byId('kH')};
+  const rankHouses=byId('rankHouses');
+
+  const rutQuery=byId('rutQuery'); const btnQuery=byId('btnQuery'); const studentBox=byId('studentBox');
+
+  // ===== Teacher elements =====
+  const teacherGate=byId('teacherGate'), teacherPanel=byId('teacherPanel'); const pinInput=byId('pinInput');
+  const selStudent=byId('selStudent'), selHouse=byId('selHouse');
+  const selBadgeStudent=byId('selBadgeStudent'), selBadgeType=byId('selBadgeType');
+  const selEventStudent=byId('selEventStudent');
+  const badgeListBox=byId('badgeListBox');
+
+  // NUEVO: gestión de eventos
+  const selManageStudent = byId('selManageStudent');
+  const eventManageList = byId('eventManageList');
+  byId('btnRefreshEvents').onclick = ()=> refreshManageEvents();
+
+  byId('btnPin').onclick=()=>{const pin=pinInput.value.trim(); if(pin===state.pin){teacherGate.classList.add('hide');teacherPanel.classList.remove('hide');refreshSelectors();refreshManageStudentSelector();refreshManageEvents();}else alert('PIN incorrecto')};
+  byId('btnLogout')?.addEventListener('click',()=>{teacherPanel.classList.add('hide');teacherGate.classList.remove('hide');pinInput.value='';});
+
+  function refreshSelectors(){
+    // Estudiantes para mover/editar
+    selStudent.innerHTML = '<option value="">— Selecciona estudiante —</option>';
+    [...state.students].sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{
+      const key = keyFor(s);
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = `${s.name}${s.rut?` — ${s.rut}`:''} · ${HN[s.house]||'Sin casa'}`;
+      selStudent.appendChild(opt);
+    });
+
+    // Estudiantes para sumar/restar puntos
+    selEventStudent.innerHTML = '<option value="">— Estudiante (rellena RUT si falta) —</option>';
+    [...state.students].sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{
+      const opt = document.createElement('option');
+      opt.value = keyFor(s);
+      opt.textContent = `${s.name}${s.rut?` — ${s.rut}`:' — (sin RUT)'}`;
+      selEventStudent.appendChild(opt);
+    });
+
+    // Estudiantes con RUT para insignias e impresión
+    selBadgeStudent.innerHTML = '<option value="">— Selecciona estudiante con RUT —</option>';
+    [...state.students].filter(s=>normRut(s.rut)).sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{
+      const opt = document.createElement('option');
+      opt.value = normRut(s.rut);
+      opt.textContent = `${s.name} — ${normRut(s.rut)} · ${HN[s.house]||'Sin casa'}`;
+      selBadgeStudent.appendChild(opt);
+    });
+
+    badgeListBox.innerHTML = '<div class="muted">Selecciona un estudiante para ver sus insignias actuales.</div>';
+  }
+
+  function refreshManageStudentSelector(){
+    selManageStudent.innerHTML = '<option value="">— Selecciona estudiante —</option>';
+    [...state.students].filter(s=>normRut(s.rut)).sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{
+      const opt = document.createElement('option');
+      opt.value = normRut(s.rut);
+      opt.textContent = `${s.name} — ${normRut(s.rut)}`;
+      selManageStudent.appendChild(opt);
+    });
+  }
+
+  selBadgeStudent.addEventListener('change', ()=>{
+    const rv = selBadgeStudent.value;
+    if(!rv){ badgeListBox.innerHTML='<div class="muted">Selecciona un estudiante.</div>'; return; }
+    const badges = (state.badges||[]).filter(b=>normRut(b.rut)===rv);
+    if(!badges.length){ badgeListBox.innerHTML='<div class="muted">Sin insignias registradas.</div>'; return; }
+    const items = badges.map(b=>`<li>${(b.type==='patronus'?(b.meta?.emoji||'🐾'):(b.type))} — ${new Date(b.dateISO).toLocaleString()}</li>`).join('');
+    badgeListBox.innerHTML = `<ul class="ul">${items}</ul>`;
+  });
+
+  // Registrar puntos (crea evento con ID)
+  byId('btnAddEvt').onclick=()=>{
+    let rut = byId('rutEvt').value.trim();
+    const key = selEventStudent.value;
+    if(!rut && key){
+      const s = state.students.find(x=>keyFor(x)===key);
+      if(s && s.rut) rut = s.rut;
+    }
+    const pts=Number(byId('ptsEvt').value);
+    const reason=byId('motivoEvt').value.trim();
+    if(!rut || isNaN(pts) || !reason) return alert('Completa estudiante/RUT, puntos y motivo.');
+    if(!findStudentByRut(rut)) return alert('RUT no encontrado en estudiantes.');
+    state.events.push({id:genId(), rut:normRut(rut), points:pts, reason, dateISO:new Date().toISOString()});
+    persist(); renderHome();
+    refreshManageEvents(); // actualiza panel de gestión
+    byId('rutEvt').value=''; byId('ptsEvt').value=''; byId('motivoEvt').value=''; selEventStudent.value='';
+  };
+
+  byId('btnMove').onclick=()=>{const key=selStudent.value; const dest=selHouse.value; const s=state.students.find(x=>keyFor(x)===key); if(!s) return alert('Selecciona estudiante'); s.house=dest; persist(); renderHome(); refreshSelectors(); refreshManageEvents();};
+  byId('btnRemove').onclick=()=>{const key=selStudent.value; const i=state.students.findIndex(x=>keyFor(x)===key); if(i>=0 && confirm('¿Eliminar estudiante?')){ state.students.splice(i,1); persist(); renderHome(); refreshSelectors(); refreshManageEvents(); }};
+  byId('btnAddStudent').onclick=()=>{const rut=byId('addRut').value.trim(); const name=byId('addName').value.trim(); const house=byId('addHouse').value; if(!name) return alert('Ingresa nombre'); if(state.students.some(s=>keyFor(s)===(normRut(rut)||name.toLowerCase()))) return alert('Ya existe'); state.students.push({rut,name,house}); persist(); renderHome(); refreshSelectors(); refreshManageStudentSelector(); byId('addRut').value=''; byId('addName').value='';};
+  byId('btnImportList').onclick=()=>{const arr=parseStudents(byId('taStudents').value); const idx=new Map(state.students.map((s,i)=>[keyFor(s),i])); arr.forEach(s=>{const key=keyFor(s); const at=idx.get(key); if(at!=null){ state.students[at].name=s.name; if(s.rut) state.students[at].rut=s.rut; } else state.students.push({rut:s.rut,name:s.name,house:''});}); persist(); renderHome(); refreshSelectors(); refreshManageStudentSelector();};
+  byId('btnSort').onclick=()=>{const pending=state.students.filter(s=>!s.house); const buckets=assignEquitable(pending); Object.entries(buckets).forEach(([h,arr])=> arr.forEach(s=>{const ref=state.students.find(x=> keyFor(x)===keyFor(s) ); if(ref) ref.house=h;})); persist(); renderHome(); refreshSelectors();};
+  byId('btnReset').onclick=()=>{if(confirm('¿Seguro?')){ state.students=[]; state.events=[]; state.badges=[]; persist(); renderHome(); refreshSelectors(); refreshManageStudentSelector(); refreshManageEvents(); }};
+  byId('btnSettings').onclick=()=>{const np=prompt('Nuevo PIN',''); if(np){ state.pin=np.trim(); persist(); }};
+
+  // Insignias
+  byId('btnGiveBadge').onclick=()=>{
+    const rut = selBadgeStudent.value;
+    const type = selBadgeType.value;
+    if(!rut) return alert('Selecciona estudiante con RUT');
+    if(!type) return alert('Selecciona tipo de insignia');
+    const meta = type==='patronus'?{emoji:randomPatronusEmoji()}:{ };
+    (state.badges||(state.badges=[])).push({rut, type, meta, dateISO:new Date().toISOString()});
+    persist();
+    selBadgeStudent.dispatchEvent(new Event('change'));
+    alert('Insignia otorgada.');
+  };
+
+  // Imprimir perfil (solo desde docente)
+  byId('btnPrintProfile').onclick=()=>{
+    let rut = selBadgeStudent.value;
+    if(!rut){
+      const key = selStudent.value;
+      if(key){
+        const s = state.students.find(x=>keyFor(x)===key);
+        if(s && s.rut) rut = normRut(s.rut);
+      }
+    }
+    if(!rut) return alert('Selecciona un estudiante con RUT para imprimir su perfil.');
+    const stu = state.students.find(s=>normRut(s.rut)===rut);
+    if(!stu) return alert('No se encontró el estudiante');
+    const {html,css} = buildPrintableProfile(stu);
+    const w = window.open('','_blank');
+    w.document.write(`<html><head><meta charset="utf-8"><title>Perfil — ${stu.name}</title><style>${css}</style></head><body class="teacher-print">${html}</body></html>`);
+    w.document.close();
+    setTimeout(()=>w.print(), 300);
+  };
+
+  // ===== Student search =====
+  btnQuery.onclick=()=>queryStudent(rutQuery.value);
+  rutQuery.addEventListener('keydown',e=>{if(e.key==='Enter')queryStudent(rutQuery.value);});
+
+  function byId(id){return document.getElementById(id)}
+  function setTheme(h){['theme-G','theme-S','theme-R','theme-H'].forEach(c=>document.body.classList.remove(c));if(h)document.body.classList.add('theme-'+h);}
+  function normRut(r){return String(r||'').replace(/[^0-9kK]/g,'').toUpperCase()}
+  function keyFor(s){return normRut(s.rut)||String(s.name||'').toLowerCase()}
+  function parseLines(t){return String(t||'').split(/(?:\r\n|\r|\n|[\u2028\u2029])+/).map(s=>s.trim()).filter(Boolean)}
+  function parseStudents(text){return parseLines(text).map(line=>{const p=line.split(';');return {rut:(p[0]||'').trim(),name:(p.slice(1).join(';')||'').trim()}}).filter(x=>x.name)}
+  function findStudentByRut(rut){const r=normRut(rut);return state.students.find(s=>normRut(s.rut)===r)}
+  function assignEquitable(stu){const buckets={G:[],S:[],R:[],H:[]};const n=stu.length;const base=Math.floor(n/4),rem=n%4;const targets=[base,base,base,base];for(let i=0;i<rem;i++)targets[i]+=1;const order=['G','S','R','H'];let idx=Math.floor(Math.random()*4);stu=[...stu].sort(()=>Math.random()-0.5);for(const s of stu){let g=0;while(buckets[order[idx]].length>=targets[idx]&&g<8){idx=(idx+1)%4;g++;}buckets[order[idx]].push(s);idx=(idx+1)%4;}return buckets}
+  function persist(){localStorage.setItem('hogwarts_v3',JSON.stringify(state))}
+
+  function totalsByHouse(){const map={};state.students.forEach(s=>map[normRut(s.rut)]=s.house);const totals={G:0,S:0,R:0,H:0};state.events.forEach(e=>{const h=map[normRut(e.rut)];if(h)totals[h]+=Number(e.points)||0});return totals}
+  function studentsInHouse(h){return state.students.filter(s=>s.house===h)}
+
+  // Totales por estudiante (acumulado: suma de positivos y negativos)
+  function totalPointsByStudent(){
+    const res = {};
+    state.events.forEach(e=>{
+      const r = normRut(e.rut);
+      res[r] = (res[r]||0) + (Number(e.points)||0);
+    });
+    return res;
+  }
+
+  function badgesForRut(r){return (state.badges||[]).filter(b=>normRut(b.rut)===normRut(r))}
+
+  function crestSVG(h){const map={
+    G:`<svg viewBox="0 0 80 80"><path d="M40 6 L68 16 v20c0 17-12 29-28 34C24 65 12 53 12 36V16z" fill="#a42020" stroke="#5c0f0f" stroke-width="2"/><text x="40" y="48" text-anchor="middle" font-weight="900" font-size="32" fill="#fff">G</text></svg>`,
+    S:`<svg viewBox="0 0 80 80"><path d="M40 6 L68 16 v20c0 17-12 29-28 34C24 65 12 53 12 36V16z" fill="#1a7f3b" stroke="#0e4b2b" stroke-width="2"/><text x="40" y="48" text-anchor="middle" font-weight="900" font-size="32" fill="#fff">S</text></svg>`,
+    R:`<svg viewBox="0 0 80 80"><path d="M40 6 L68 16 v20c0 17-12 29-28 34C24 65 12 53 12 36V16z" fill="#154c79" stroke="#0b2a45" stroke-width="2"/><text x="40" y="48" text-anchor="middle" font-weight="900" font-size="32" fill="#fff">R</text></svg>`,
+    H:`<svg viewBox="0 0 80 80"><path d="M40 6 L68 16 v20c0 17-12 29-28 34C24 65 12 53 12 36V16z" fill="#caa300" stroke="#7a6400" stroke-width="2"/><text x="40" y="48" text-anchor="middle" font-weight="900" font-size="32" fill="#1b1b1b">H</text></svg>`};
+    return map[h]||'';
+  }
+
+  function badgeSlot(type, meta){
+    let emoji = '';
+    if(type==='wand') emoji = EMOJI.wand;
+    else if(type==='cauldron') emoji = EMOJI.cauldron;
+    else if(type==='potion') emoji = EMOJI.potion;
+    else if(type==='patronus') emoji = (meta && meta.emoji) || randomPatronusEmoji();
+    else if(type==='attendance') emoji = EMOJI.attendance;
+    else if(type==='service_bronze') emoji = EMOJI.service_bronze;
+    else if(type==='service_silver') emoji = EMOJI.service_silver;
+    else if(type==='service_gold') emoji = EMOJI.service_gold;
+    return `<div class="slotEmoji">${emoji}</div>`;
+  }
+
+  // === PERFIL DE ESTUDIANTE (con historial y top acumulado) ===
+  function buildStudentProfileHTML(s){
+    const {pos,neg} = posNegByStudent(); const r=normRut(s.rut);
+    const gained=pos[r]||0, lost=neg[r]||0;
+
+    const t=totalsByHouse(); const order=Object.entries(t).map(([h,pts])=>({h,pts})).sort((a,b)=>b.pts-a.pts);
+    const posHouse=(order.findIndex(x=>x.h===s.house)+1)||4;
+
+    const houseList = studentsInHouse(s.house);
+    const mapRutToName = new Map(houseList.map(x=>[normRut(x.rut), x.name]));
+
+    // NUEVO: Top 3 por puntaje total acumulado en su casa
+    const totals = totalPointsByStudent();
+    const topTotal = houseList
+      .map(x=>({ name:x.name, r:normRut(x.rut), total: totals[normRut(x.rut)]||0 }))
+      .sort((a,b)=>b.total-a.total)
+      .slice(0,3);
+
+    const slots = BADGE_TYPES.map(type=>{
+      const owned = (state.badges||[]).find(b=>normRut(b.rut)===normRut(s.rut) && b.type===type);
+      const cls = owned ? 'slot filled' : 'slot';
+      const icon = owned ? badgeSlot(type, owned.meta) : '';
+      return `<div class="slotWrap"><div class="${cls}">${icon}</div><span class="slotLabel">${BADGE_DISPLAY[type]}</span></div>`;
+    }).join('');
+
+    const ulTotal = topTotal.length
+      ? `<ul class="ul">${topTotal.map(x=>`<li>${x.name} — <b>${x.total} pts</b></li>`).join('')}</ul>`
+      : '<div class="muted">(aún sin datos)</div>';
+
+    // NUEVO: Historial del estudiante
+    const myEvents = state.events
+      .filter(e=>normRut(e.rut)===r)
+      .slice() // copia
+      .sort((a,b)=>(b.dateISO||'').localeCompare(a.dateISO||''));
+    const hist = myEvents.length
+      ? `<table class="tbl">
+          <thead><tr><th>Fecha</th><th>Detalle</th><th>Puntos</th></tr></thead>
+          <tbody>
+            ${myEvents.map(e=>{
+              const v = Number(e.points)||0;
+              const cls = v>=0 ? 'deltaPos' : 'deltaNeg';
+              const sign = v>0? `+${v}` : String(v);
+              const d = e.dateISO ? new Date(e.dateISO).toLocaleString() : '';
+              return `<tr><td>${d}</td><td>${e.reason||'-'}</td><td class="${cls}">${sign}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>`
+      : '<div class="muted">(este estudiante aún no tiene movimientos)</div>';
+
+    const houseNames = houseList.map(x=>x.name).sort((a,b)=>a.localeCompare(b));
+    const mates = houseNames.length? `<div class="list">${houseNames.map(n=>`<span class="chip">${n}</span>`).join('')}</div>`:'<div class="muted">(no hay compañeros cargados)</div>';
+
+    return `
+      <div class="s-card">
+        <div class="welcome">
+          <div class="crestBig">${crestSVG(s.house)}</div>
+          <div>
+            <h2 style="margin:0;text-transform:capitalize">${s.name}</h2>
+            <div>Casa: <b>${HN[s.house]}</b> — Posición de la casa: <b>#${posHouse}</b></div>
+          </div>
+        </div>
+
+        <div class="kpiGrid">
+          <div class="kpi"><div>Ganados</div><b>${gained}</b></div>
+          <div class="kpi"><div>Perdidos</div><b>${lost}</b></div>
+          <div class="kpi"><div>Total personal</div><b>${gained+lost}</b></div>
+        </div>
+
+        <h3 style="margin:14px 0 6px">Tus insignias</h3>
+        <div class="badgeSlots">${slots}</div>
+
+        <div class="topLists">
+          <div>
+            <h3 style="margin:14px 0 6px">Top 3 de tu casa — puntaje total acumulado</h3>
+            ${ulTotal}
+          </div>
+        </div>
+
+        <h3 style="margin:14px 0 6px">Historial de puntos</h3>
+        ${hist}
+
+        <h3 style="margin:14px 0 6px">Compañeros de tu casa</h3>
+        ${mates}
+      </div>
+    `;
+  }
+
+  function buildPrintableProfile(s){
+    const css = `body{font-family:system-ui,Segoe UI,Arial;margin:24px;color:#111}
+      .wrap{border:1px solid #ddd;border-radius:10px;padding:16px}
+      .row{display:flex;align-items:center;gap:12px}
+      .crest svg{width:56px;height:56px}
+      .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+      .kpi{border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center}
+      .badges{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:10px}
+      .slot{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:1px solid #ddd;margin:auto}
+      .slotEmoji{font-size:28px;line-height:1}`;
+    const html = `<div class="wrap">${buildStudentProfileHTML(s)}</div>`;
+    return {css, html};
+  }
+
+  function queryStudent(rut){
+    const s=findStudentByRut(rut); studentBox.innerHTML='';
+    if(!s){ setTheme(null); studentBox.innerHTML='<p class="danger">RUT no encontrado.</p>'; return; }
+    setTheme(s.house);
+    const wrap=document.createElement('div'); wrap.innerHTML=buildStudentProfileHTML(s);
+    studentBox.appendChild(wrap);
+    show('student');
+  }
+
+  // Suma/Restas por estudiante (separado en positivos/negativos)
+  function posNegByStudent(){
+    const pos={},neg={};
+    state.events.forEach(e=>{
+      const r=normRut(e.rut); const v=Number(e.points)||0;
+      if(v>=0) pos[r]=(pos[r]||0)+v; else neg[r]=(neg[r]||0)+v;
+    });
+    return {pos,neg};
+  }
+
+  // ===== Gestión de eventos (Docente) =====
+  selManageStudent.addEventListener('change', refreshManageEvents);
+
+  function refreshManageEvents(){
+    const r = selManageStudent.value;
+    const all = r ? state.events.filter(e=>normRut(e.rut)===r) : state.events.slice();
+    const sorted = all.sort((a,b)=>(b.dateISO||'').localeCompare(a.dateISO||''));
+    if(!sorted.length){
+      eventManageList.innerHTML = '<div class="muted">(sin eventos para mostrar)</div>';
+      return;
+    }
+    eventManageList.innerHTML = `
+      <table class="tbl">
+        <thead><tr><th>Fecha</th><th>Estudiante</th><th>Motivo</th><th>Puntos</th><th></th></tr></thead>
+        <tbody>
+          ${sorted.map(e=>{
+            const stu = state.students.find(s=>normRut(s.rut)===normRut(e.rut));
+            const name = stu ? stu.name : (e.rut||'—');
+            const v=Number(e.points)||0, cls=v>=0?'deltaPos':'deltaNeg', sign=v>0?`+${v}`:String(v);
+            const d = e.dateISO ? new Date(e.dateISO).toLocaleString() : '';
+            return `
+              <tr>
+                <td>${d}</td>
+                <td>${name} <small>(${e.rut||''})</small></td>
+                <td>${e.reason||'-'}</td>
+                <td class="${cls}">${sign}</td>
+                <td><button class="btn warn btn-mini" data-del="${e.id}">Eliminar</button></td>
+              </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+    // Delegación de evento para botones Eliminar
+    eventManageList.querySelectorAll('button[data-del]').forEach(b=>{
+      b.addEventListener('click', (ev)=>{
+        const id = ev.currentTarget.getAttribute('data-del');
+        deleteEventById(id);
+      });
+    });
+  }
+
+  function deleteEventById(id){
+    const idx = state.events.findIndex(e=>e.id===id);
+    if(idx<0) return alert('Evento no encontrado.');
+    const e = state.events[idx];
+    const stu = state.students.find(s=>normRut(s.rut)===normRut(e.rut));
+    const name = stu? stu.name : e.rut;
+    if(!confirm(`¿Eliminar este evento?\n${new Date(e.dateISO).toLocaleString()} — ${name}\n${e.reason||''} (${e.points} pts)`)) return;
+    state.events.splice(idx,1);
+    persist();
+    renderHome();
+    refreshManageEvents();
+    // Si el estudiante está abierto en vista alumno, refrescar visualmente:
+    if(!studentBox.classList.contains('hide')){
+      const currentRutInput = rutQuery.value.trim();
+      if(currentRutInput && findStudentByRut(currentRutInput)){
+        queryStudent(currentRutInput);
+      }
+    }
+  }
+
+  function renderHome(){
+    ['G','S','R','H'].forEach(h=>{
+      const ul=lists[h]; ul.innerHTML=''; const arr=studentsInHouse(h);
+      counts[h].textContent=String(arr.length);
+      arr.forEach(s=>{const chip=document.createElement('span');chip.className='chip';chip.textContent=s.name;ul.appendChild(chip);});
+    });
+    const t=totalsByHouse();
+    kpis.G.textContent=t.G; kpis.S.textContent=t.S; kpis.R.textContent=t.R; kpis.H.textContent=t.H;
+    const order=Object.entries(t).map(([h,pts])=>({h,pts})).sort((a,b)=>b.pts-a.pts);
+    rankHouses.innerHTML=''; order.forEach((x,i)=>{const p=document.createElement('span');p.className='pill';p.textContent=`#${i+1} ${HN[x.h]}: ${x.pts} pts`;rankHouses.appendChild(p);});
+  }
+
+  function show(view){
+    views.home.classList.toggle('hide', view!=='home');
+    views.student.classList.toggle('hide', view!=='student');
+    views.teacher.classList.toggle('hide', view!=='teacher');
+  }
+
+  // ===== Init =====
+  renderHome();
+  refreshSelectors();
+  refreshManageStudentSelector();
+  refreshManageEvents();
+  show('home');
+})();</script>
+</body>
+</html>
